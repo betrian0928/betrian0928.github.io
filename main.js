@@ -19,9 +19,9 @@
       previous: "Previous", next: "Next"
     },
     ja: {
-      types: { project: "開発", research: "研究" }, all: "すべて", email: "メールで連絡",
+      types: { project: "開発", research: "研究" }, all: "すべて", email: "メールを送る",
       empty: "該当する項目はありません", updated: "最終更新", back: "研究・開発一覧に戻る",
-      period: "時期", role: "担当", topics: "技術・キーワード", related: "その他の研究・開発",
+      period: "時期・発表先", role: "役割", topics: "キーワード", related: "その他の研究・開発",
       previous: "前へ", next: "次へ"
     }
   }[locale];
