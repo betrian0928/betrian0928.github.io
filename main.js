@@ -4,7 +4,28 @@
   var S = window.SITE || {};
   var P = S.profile || {};
   var works = S.works || [];
-  var TYPE_LABEL = { project: "项目", research: "研究" };
+  var locale = document.documentElement.lang;
+  var labels = {
+    "zh-CN": {
+      types: { project: "项目", research: "研究" }, all: "全部", email: "邮件联系",
+      empty: "暂无匹配的项目", updated: "最后更新", back: "返回项目与研究",
+      period: "时间", role: "角色", topics: "技术与关键词", related: "其他项目",
+      previous: "上一个", next: "下一个"
+    },
+    en: {
+      types: { project: "Project", research: "Research" }, all: "All", email: "Email me",
+      empty: "No matching work", updated: "Last updated", back: "Back to research and projects",
+      period: "Date", role: "My role", topics: "Methods and topics", related: "Other work",
+      previous: "Previous", next: "Next"
+    },
+    ja: {
+      types: { project: "開発", research: "研究" }, all: "すべて", email: "メールで連絡",
+      empty: "該当する項目はありません", updated: "最終更新", back: "研究・開発一覧に戻る",
+      period: "時期", role: "担当", topics: "技術・キーワード", related: "その他の研究・開発",
+      previous: "前へ", next: "次へ"
+    }
+  }[locale];
+  var TYPE_LABEL = labels.types;
 
   var $ = function (id) { return document.getElementById(id); };
 
@@ -52,8 +73,7 @@
   function renderHero() {
     $("brand").textContent = P.name || "";
     var actions = [];
-    if (P.resume) actions.push(h("a", { class: "btn primary", href: P.resume, download: "" }, "下载简历"));
-    if (P.email) actions.push(h("a", { class: "btn" + (P.resume ? "" : " primary"), href: "mailto:" + P.email }, "邮件联系"));
+    if (P.email) actions.push(h("a", { class: "btn primary", href: "mailto:" + P.email }, labels.email));
     validLinks(P.links).forEach(function (l) { actions.push(link(l.label, l.url)); });
 
     append($("top"), [
@@ -72,7 +92,21 @@
     append($("about-body"), paras.map(function (t) { return h("p", null, t); }));
   }
 
-  var activeFilter = "all";
+  var requestedFilter = new URLSearchParams(location.search).get("type");
+  var activeFilter = works.some(function (w) { return w.type === requestedFilter; })
+    ? requestedFilter : "all";
+
+  // Language links remain copyable and keep the current section or project.
+  var languages = document.querySelectorAll(".languages a");
+  function syncLanguageLinks() {
+    languages.forEach(function (a) {
+      var target = new URL(a.href);
+      if (activeFilter === "all") target.searchParams.delete("type");
+      else target.searchParams.set("type", activeFilter);
+      target.hash = location.hash;
+      a.href = target.href;
+    });
+  }
 
   function renderFilters() {
     var box = $("filters");
@@ -81,13 +115,27 @@
       return works.some(function (w) { return w.type === t; });
     });
     if (types.length < 2) return; // 只有一种类型时不需要筛选
-    [["all", "全部", works.length]].concat(types.map(function (t) {
-      return [t, TYPE_LABEL[t], works.filter(function (w) { return w.type === t; }).length];
+    [["all", labels.all, works.length]].concat(types.map(function (t) {
+      var label = locale === "en" && t === "project" ? "Projects" : TYPE_LABEL[t];
+      return [t, label, works.filter(function (w) { return w.type === t; }).length];
     })).forEach(function (f) {
       box.append(h("button", {
         class: "chip", type: "button",
         "aria-pressed": String(activeFilter === f[0]),
-        onclick: function () { activeFilter = f[0]; renderFilters(); renderWorks(); },
+        onclick: function () {
+          activeFilter = f[0];
+          var url = new URL(location.href);
+          if (activeFilter === "all") url.searchParams.delete("type");
+          else url.searchParams.set("type", activeFilter);
+          url.hash = "works";
+          history.replaceState(null, "", url.href);
+          syncLanguageLinks();
+          box.querySelectorAll("button").forEach(function (button) {
+            button.setAttribute("aria-pressed", String(button.value === activeFilter));
+          });
+          renderWorks();
+        },
+        value: f[0],
       }, f[1], h("span", { class: "count" }, f[2])));
     });
   }
@@ -96,7 +144,7 @@
     var grid = $("work-grid");
     var list = works.filter(function (w) { return activeFilter === "all" || w.type === activeFilter; });
     if (!list.length) {
-      grid.replaceChildren(h("p", { class: "empty" }, "还没有内容。在 content.js 的 works 里添加。"));
+      grid.replaceChildren(h("p", { class: "empty" }, labels.empty));
       return;
     }
     grid.replaceChildren.apply(grid, list.map(function (w) {
@@ -151,7 +199,9 @@
   function renderFooter() {
     append($("footer"), [
       h("span", null, "© " + new Date().getFullYear() + " " + (P.name || "")),
-      S.updated && h("span", null, "最后更新 " + S.updated),
+      S.updated && h("span", null, labels.updated + " " +
+        new Intl.DateTimeFormat(locale, { year: "numeric", month: "long" })
+          .format(new Date(S.updated + "-15T12:00:00Z"))),
     ]);
   }
 
@@ -167,12 +217,12 @@
     var i = works.indexOf(w), prev = works[i - 1], next = works[i + 1];
     var links = validLinks(w.links);
     $("detail").replaceChildren(
-      h("a", { class: "back", href: "#works" }, "← 返回全部项目"),
+      h("a", { class: "back", href: "#works" }, "← " + labels.back),
       h("span", { class: "type label" }, TYPE_LABEL[w.type] || w.type),
       h("h1", null, w.title),
       w.summary ? h("p", { class: "lede" }, w.summary) : "",
-      facts([{ label: "时间", value: w.period }, { label: "角色", value: w.role },
-             { label: "技术 / 关键词", value: (w.tags || []).join(" · ") }]) || "",
+      facts([{ label: labels.period, value: w.period }, { label: labels.role, value: w.role },
+             { label: labels.topics, value: (w.tags || []).join(" · ") }]) || "",
       links.length ? h("div", { class: "actions" }, links.map(function (l, n) {
         return link(l.label, l.url, "btn" + (n === 0 ? " primary" : ""));
       })) : "",
@@ -183,17 +233,18 @@
           s.text && h("p", null, s.text),
           (s.list || []).length && h("ul", null, s.list.map(function (t) { return h("li", null, t); })));
       })),
-      h("nav", { class: "pager", "aria-label": "其他项目" },
-        prev && h("a", { href: "#/work/" + prev.id }, h("span", { class: "label" }, "← 上一个"), prev.title),
-        next && h("a", { href: "#/work/" + next.id }, h("span", { class: "label" }, "下一个 →"), next.title))
+      h("nav", { class: "pager", "aria-label": labels.related },
+        prev && h("a", { href: "#/work/" + prev.id }, h("span", { class: "label" }, "← " + labels.previous), prev.title),
+        next && h("a", { class: "next", href: "#/work/" + next.id }, h("span", { class: "label" }, labels.next + " →"), next.title))
     );
   }
 
   /* ---------- 路由：#/work/<id> 显示详情，其余显示首页 ---------- */
 
   function route() {
+    syncLanguageLinks();
     var m = location.hash.match(/^#\/work\/(.+)$/);
-    var w = m && works.filter(function (x) { return x.id === decodeURIComponent(m[1]); })[0];
+    var w = m && works.find(function (x) { return x.id === m[1]; });
     var wasDetail = !$("detail").hidden;
     $("detail").hidden = !w;
     $("home").hidden = !!w;
