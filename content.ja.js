@@ -2,7 +2,7 @@ window.SITE = {
   updated: "2026-12",
 
   profile: {
-    name: "汪庆玉",
+    name: "汪慶玉",
     title: "Qingyu Wang · 筑波大学 博士後期課程 · コンピュータビジョン",
     status: "研究インターンシップを探しています",
     tagline:
@@ -271,7 +271,7 @@ window.SITE = {
     },
     {
       title: "改良型RetinaNetによるX線画像中の溶接部欠陥の検出（中国語原題「基于改进 RetinaNet 的 X 射线图像焊缝缺陷检测」）",
-      authors: "汪庆玉、王海涛、牛焦稼 ほか",
+      authors: "汪慶玉、王海涛、牛焦稼 ほか",
       venue: "極東非破壊検査新技術フォーラム論文集（天津、中国語）",
       year: "2023",
       url: "",
