@@ -1,0 +1,84 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>汪庆玉 · Qingyu Wang | 筑波大学 · 计算机视觉</title>
+  <meta name="description" content="汪庆玉（Qingyu Wang），筑波大学博士生。研究事件视觉、RAW 图像目标检测与图像恢复。第一作者研究包括 WACV 2027 已接收论文、EventAction 和 EVpocket。">
+  <script>
+    // 在首屏渲染前确定主题，避免闪烁
+    (function () {
+      try {
+        var t = localStorage.getItem("theme");
+        if (t === "light" || t === "dark") document.documentElement.dataset.theme = t;
+      } catch (e) {}
+    })();
+  </script>
+  <link rel="stylesheet" href="styles.css">
+</head>
+<body>
+  <a class="skip" href="#main">跳到正文</a>
+
+  <header class="site-header">
+    <div class="wrap bar">
+      <a class="brand" href="#top" id="brand"></a>
+      <nav aria-label="主导航">
+        <a href="#about">关于</a>
+        <a href="#works">项目与研究</a>
+        <a href="#publications" data-nav="publications">论文</a>
+        <a href="#experience">经历</a>
+        <a href="#contact">联系</a>
+      </nav>
+      <button class="theme-toggle" id="theme-toggle" type="button" aria-label="切换深色 / 浅色主题">
+        <span aria-hidden="true"></span>
+      </button>
+    </div>
+  </header>
+
+  <main id="main">
+    <div id="home">
+      <section class="hero wrap" id="top"></section>
+
+      <section class="block wrap" id="about">
+        <h2><span class="num">01</span>关于我</h2>
+        <div class="body" id="about-body"></div>
+      </section>
+
+      <section class="block wrap" id="works">
+        <h2><span class="num">02</span>项目与研究</h2>
+        <div class="body">
+          <div class="filters" id="filters" role="group" aria-label="按类型筛选"></div>
+          <div class="work-grid" id="work-grid"></div>
+        </div>
+      </section>
+
+      <section class="block wrap" id="publications">
+        <h2><span class="num">03</span>论文与发表</h2>
+        <ol class="body pubs" id="pub-list"></ol>
+      </section>
+
+      <section class="block wrap" id="experience">
+        <h2><span class="num">04</span>经历</h2>
+        <div class="body">
+          <ol class="timeline" id="timeline"></ol>
+          <dl class="skills" id="skills"></dl>
+        </div>
+      </section>
+
+      <section class="block wrap" id="contact">
+        <h2><span class="num">05</span>联系</h2>
+        <div class="body" id="contact-body"></div>
+      </section>
+    </div>
+
+    <article class="detail wrap" id="detail" hidden></article>
+  </main>
+
+  <footer class="site-footer">
+    <div class="wrap" id="footer"></div>
+  </footer>
+
+  <script src="content.js"></script>
+  <script src="main.js"></script>
+</body>
+</html>
